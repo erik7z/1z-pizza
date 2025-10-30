@@ -4,38 +4,13 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Navigation from "./components/Navigation";
-import Footer from "./components/Footer";
 import Home from "./pages/Home";
-import Features from "./pages/Features";
-import Screenshots from "./pages/Screenshots";
-import HelpCenter from "./pages/HelpCenter";
-import ScrollToAnchor from "./components/ScrollToAnchor";
-import DownloadSection from "./components/DownloadSection";
-import StatsSection from "./components/StatsSection";
-
-function HomePage() {
-  return (
-    <div className="min-h-screen bg-white flex flex-col">
-      <ScrollToAnchor />
-      <Navigation />
-      <main className="flex-grow">
-        <Home />
-        <StatsSection />
-        <Features />
-        <Screenshots />
-        <HelpCenter />
-        <DownloadSection />
-      </main>
-      <Footer />
-    </div>
-  );
-}
 
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={HomePage} />
+      <Route path={"/"} component={Home} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
@@ -43,11 +18,17 @@ function Router() {
   );
 }
 
+// NOTE: About Theme
+// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
+//   to keep consistent foreground/background color across components
+// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
+
 function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider
         defaultTheme="light"
+        // switchable
       >
         <TooltipProvider>
           <Toaster />
@@ -59,4 +40,3 @@ function App() {
 }
 
 export default App;
-

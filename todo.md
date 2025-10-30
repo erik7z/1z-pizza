@@ -1,0 +1,45 @@
+# 1z.pizza Project TODO
+
+## Phase 1: Frontend Design & Branding
+- [x] Customize global styling with minimal Japanese aesthetic (white + red accent)
+- [x] Update logo and branding to 1z.pizza with pizza emoji
+- [x] Create main landing page with location-based header
+- [x] Implement mobile-first responsive layout
+
+## Phase 2: Backend Capabilities
+- [x] Add backend server capabilities
+- [x] Set up database for restaurant data caching
+- [x] Configure user authentication system
+
+## Phase 3: Location & Restaurant Listings
+- [x] Implement browser geolocation detection
+- [x] Add manual city/ZIP search fallback
+- [x] Create restaurant listing component with top 10 display
+- [x] Show restaurant thumbnail, name, rating, address
+- [x] Add "Order", "Directions", and "Save" buttons
+- [x] Implement distance calculation (3-5km radius)
+
+## Phase 4: API Integration & AI Features
+- [x] Integrate Google Places API for restaurant data
+- [x] Set up API proxy and caching layer
+- [x] Implement AI-powered review summaries (2-3 lines per restaurant)
+- [ ] Add AI-driven ranking logic (sentiment + freshness)
+
+## Phase 5: Smart Filters & UX
+- [x] Add price range filter (€ to €€€)
+- [x] Add pizza type filter (Neapolitan/Italian/Fast Food)
+- [x] Add delivery/dine-in toggle
+- [x] Add "Open Now" filter
+- [ ] Implement localStorage for saved restaurants
+- [ ] Add SEO meta tags for city-based pages
+
+## Phase 6: Testing & Deployment
+- [x] Test geolocation on different browsers
+- [x] Test API integration and caching
+- [x] Verify mobile responsiveness
+- [x] Test all filters and interactions
+- [x] Create checkpoint for deployment
+
+## Phase 7: Documentation
+- [ ] Create user guide
+- [ ] Document API setup instructions

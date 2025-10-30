@@ -1,83 +1,242 @@
-import { motion } from 'framer-motion';
+import { useState, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { MapPin, Pizza, Search, Loader2 } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { RestaurantCard } from "@/components/RestaurantCard";
+import { FilterBar, type Filters } from "@/components/FilterBar";
+import { toast } from "sonner";
 
-function Home() {
+export default function Home() {
+  const [location, setLocation] = useState("");
+  const [coordinates, setCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [filters, setFilters] = useState<Filters>({});
+
+  // Query for nearby restaurants
+  const { data, isLoading } = trpc.pizza.searchNearby.useQuery(
+    {
+      latitude: coordinates?.latitude ?? 0,
+      longitude: coordinates?.longitude ?? 0,
+      radiusKm: 5,
+      limit: 10,
+    },
+    {
+      enabled: !!coordinates,
+    }
+  );
+
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error("Geolocation is not supported by your browser");
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoordinates({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+        setIsLocating(false);
+        toast.success("Location detected!");
+      },
+      (error) => {
+        console.error("Error getting location:", error);
+        toast.error("Unable to get your location. Please enter manually.");
+        setIsLocating(false);
+      }
+    );
+  };
+
+  const handleSearch = async () => {
+    if (!location.trim()) {
+      toast.error("Please enter a city or ZIP code");
+      return;
+    }
+
+    // For demo purposes, use San Francisco coordinates
+    // In production, you would geocode the location string
+    toast.info("Geocoding feature coming soon. Using San Francisco for now.");
+    setCoordinates({
+      latitude: 37.7749,
+      longitude: -122.4194,
+    });
+  };
+
+  // Apply filters to restaurants
+  const filteredRestaurants = useMemo(() => {
+    if (!data?.restaurants) return [];
+    
+    return data.restaurants.filter((restaurant) => {
+      if (filters.priceLevel !== undefined && restaurant.priceLevel !== filters.priceLevel) {
+        return false;
+      }
+      if (filters.pizzaType && restaurant.pizzaType !== filters.pizzaType) {
+        return false;
+      }
+      if (filters.hasDelivery && !restaurant.hasDelivery) {
+        return false;
+      }
+      if (filters.hasDineIn && !restaurant.hasDineIn) {
+        return false;
+      }
+      if (filters.isOpenNow && !restaurant.isOpenNow) {
+        return false;
+      }
+      return true;
+    });
+  }, [data?.restaurants, filters]);
+
   return (
-    <section id="home" className="bg-gradient-to-br from-blue-700 to-blue-400 min-h-screen flex items-center relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute top-0 right-0 w-full h-full">
-        <div className="absolute top-20 right-20 w-40 h-40 rounded-full bg-white/10"></div>
-        <div className="absolute bottom-40 left-20 w-60 h-60 rounded-full bg-white/5"></div>
-      </div>
-      
-      <div className="container mx-auto px-4 py-16">
-        <div className="flex flex-col lg:flex-row items-center">
-          {/* Left Content */}
-          <motion.div 
-            className="w-full lg:w-1/2 lg:pr-16 mb-12 lg:mb-0"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <h1 className="text-4xl lg:text-5xl font-bold text-white mb-6">
-              Budget with confidence.
-            </h1>
-            <p className="text-lg text-white/80 mb-8 max-w-lg">
-              Take control of your finances with our smart budgeting tools. Track expenses, set savings goals, and receive personalized insights to help you make the most of your money.</p>
-            
-            <div className="flex justify-left space-x-4 mb-8">
-              <img 
-                src="/assets/appstore-button.webp"
-                alt="Download on App Store" 
-                className="h-12 cursor-pointer hover:opacity-80 transition-opacity"
-              />
-              <img 
-                src="/assets/playstore-button.webp"
-                alt="Download on Google Play" 
-                className="h-12 cursor-pointer hover:opacity-80 transition-opacity"
-              />
-            </div>
+    <div className="min-h-screen flex flex-col bg-background">
+      {/* Header */}
+      <header className="border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div className="container flex h-16 items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Pizza className="h-6 w-6 text-primary" />
+            <span className="text-xl font-semibold tracking-tight">1z.pizza</span>
+          </div>
+          <nav className="flex items-center gap-6">
+            <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              About
+            </a>
+            <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              Cities
+            </a>
+          </nav>
+        </div>
+      </header>
 
+      {/* Hero Section */}
+      <section className="py-20 md:py-32">
+        <div className="container">
+          <div className="max-w-3xl mx-auto text-center space-y-8">
             <div className="space-y-4">
-              <p className="text-sm text-white font-medium">As featured in</p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                <img src="/assets/logoipsum1.webp" alt="Logo 1" className="h-6 opacity-60" />
-                <img src="/assets/logoipsum2.webp" alt="Logo 2" className="h-6 opacity-60" />
-                <img src="/assets/logoipsum3.webp" alt="Logo 3" className="h-6 opacity-60" />
-                <img src="/assets/logoipsum4.webp" alt="Logo 4" className="h-6 opacity-60" />
-                <img src="/assets/logoipsum5.webp" alt="Logo 5" className="h-6 opacity-60" />
-                <img src="/assets/logoipsum6.webp" alt="Logo 6" className="h-6 opacity-60" />
-              </div>
+              <h1 className="text-4xl md:text-6xl font-bold tracking-tight">
+                Best Pizza Near You 🍕
+              </h1>
+              <p className="text-lg md:text-xl text-muted-foreground">
+                Find the best pizza around — fast, local, 1z simple.
+              </p>
             </div>
-          </motion.div>
 
-          {/* Right Content - Single Phone Mockup */}
-          <motion.div 
-            className="w-full lg:w-1/2"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <div className="relative mx-auto flex justify-center">
-              {/* Single Phone Display */}
-              <div className="relative z-10" style={{ maxWidth: '500px' }}>
-                <img 
-                  src="/assets/mobile.webp" 
-                  alt="Mobile App" 
-                  className="w-full h-auto max-w-sm mx-auto drop-shadow-2xl"
-                  style={{ 
-                    filter: 'drop-shadow(0 25px 50px rgba(0, 0, 0, 0.25))',
-                    mixBlendMode: 'multiply',
-                    background: 'transparent'
+            {/* Location Detection */}
+            <div className="flex flex-col sm:flex-row gap-3 max-w-xl mx-auto">
+              <div className="relative flex-1">
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input
+                  type="text"
+                  placeholder="Enter city or ZIP code..."
+                  className="pl-10 h-12"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      handleSearch();
+                    }
                   }}
                 />
               </div>
+              <Button size="lg" className="h-12 px-8" onClick={handleSearch}>
+                <Search className="mr-2 h-5 w-5" />
+                Find Pizza
+              </Button>
             </div>
-          </motion.div>
+
+            <Button
+              variant="outline"
+              size="lg"
+              className="gap-2"
+              onClick={handleUseMyLocation}
+              disabled={isLocating}
+            >
+              {isLocating ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <MapPin className="h-5 w-5" />
+              )}
+              Use My Location
+            </Button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Restaurant Listings */}
+      <section className="py-12 bg-secondary/30">
+        <div className="container">
+          {isLoading ? (
+            <div className="text-center space-y-4 py-20">
+              <Loader2 className="h-16 w-16 mx-auto text-primary animate-spin" />
+              <p className="text-lg text-muted-foreground">Finding the best pizza near you...</p>
+            </div>
+          ) : data?.restaurants && data.restaurants.length > 0 ? (
+            <div className="space-y-6">
+              <div className="text-center">
+                <h2 className="text-2xl md:text-3xl font-bold">Top Pizza Restaurants</h2>
+                <p className="text-muted-foreground mt-2">
+                  Found {filteredRestaurants.length} amazing pizza places near you
+                </p>
+              </div>
+              
+              <FilterBar filters={filters} onFiltersChange={setFilters} />
+              
+              {filteredRestaurants.length === 0 ? (
+                <div className="text-center space-y-4 py-12">
+                  <Pizza className="h-12 w-12 mx-auto text-muted-foreground" />
+                  <p className="text-muted-foreground">
+                    No restaurants match your filters. Try adjusting your criteria.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredRestaurants.map((restaurant) => (
+                    <RestaurantCard
+                      key={restaurant.id}
+                      restaurant={restaurant}
+                      onSave={() => {
+                        toast.info("Sign in to save restaurants");
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : coordinates ? (
+            <div className="text-center space-y-4 py-20">
+              <Pizza className="h-16 w-16 mx-auto text-muted-foreground" />
+              <p className="text-lg text-muted-foreground">
+                No pizza restaurants found in this area yet. Check back soon!
+              </p>
+            </div>
+          ) : (
+            <div className="text-center space-y-4 py-20">
+              <Pizza className="h-16 w-16 mx-auto text-muted-foreground" />
+              <p className="text-lg text-muted-foreground">
+                Enter your location to discover the top pizza restaurants nearby
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="mt-auto border-t border-border py-8">
+        <div className="container">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Pizza className="h-4 w-4" />
+              <span>Part of the 1z ecosystem</span>
+            </div>
+            <div className="flex gap-6 text-sm text-muted-foreground">
+              <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
+              <a href="#" className="hover:text-foreground transition-colors">Terms</a>
+              <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
-
-export default Home;
-
