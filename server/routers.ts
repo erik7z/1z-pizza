@@ -5,6 +5,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 import { searchPizzaRestaurants, getPlaceDetails } from "./googlePlaces";
+import { geocodeLocation } from "./geocoding";
 import { invokeLLM } from "./_core/llm";
 
 export const appRouter = router({
@@ -22,6 +23,23 @@ export const appRouter = router({
   }),
 
   pizza: router({
+    /**
+     * Geocode a location string to coordinates
+     */
+    geocode: publicProcedure
+      .input(
+        z.object({
+          location: z.string(),
+        })
+      )
+      .query(async ({ input }) => {
+        const result = await geocodeLocation(input.location);
+        if (!result) {
+          throw new Error("Unable to geocode location");
+        }
+        return result;
+      }),
+
     /**
      * Search for pizza restaurants near a location
      */

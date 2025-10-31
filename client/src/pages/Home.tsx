@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Pizza, Search, Loader2 } from "lucide-react";
@@ -50,19 +50,42 @@ export default function Home() {
     );
   };
 
-  const handleSearch = async () => {
+  const [searchLocation, setSearchLocation] = useState<string | null>(null);
+  
+  // Geocode query
+  const geocodeQuery = trpc.pizza.geocode.useQuery(
+    { location: searchLocation! },
+    {
+      enabled: !!searchLocation,
+    }
+  );
+
+  // Handle geocode results
+  useEffect(() => {
+    if (geocodeQuery.data) {
+      setCoordinates({
+        latitude: geocodeQuery.data.latitude,
+        longitude: geocodeQuery.data.longitude,
+      });
+      toast.success(`Found: ${geocodeQuery.data.formattedAddress}`);
+      setSearchLocation(null);
+      setIsLocating(false);
+    }
+    if (geocodeQuery.error) {
+      console.error("Geocoding error:", geocodeQuery.error);
+      toast.error("Unable to find that location. Please try again.");
+      setSearchLocation(null);
+      setIsLocating(false);
+    }
+  }, [geocodeQuery.data, geocodeQuery.error]);
+
+  const handleSearch = () => {
     if (!location.trim()) {
       toast.error("Please enter a city or ZIP code");
       return;
     }
-
-    // For demo purposes, use San Francisco coordinates
-    // In production, you would geocode the location string
-    toast.info("Geocoding feature coming soon. Using San Francisco for now.");
-    setCoordinates({
-      latitude: 37.7749,
-      longitude: -122.4194,
-    });
+    setIsLocating(true);
+    setSearchLocation(location.trim());
   };
 
   // Apply filters to restaurants

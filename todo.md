@@ -65,3 +65,8 @@
 - [x] Test with real API data
 
 - [x] Fix caching logic to be location-specific (only cache for same query)
+
+## Geocoding Feature
+- [x] Implement geocoding service to convert city names to coordinates
+- [x] Update handleSearch to use geocoding instead of hardcoded SF coordinates
+- [x] Test with multiple cities (New York, Los Angeles, Chicago, etc.)
