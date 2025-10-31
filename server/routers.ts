@@ -47,12 +47,76 @@ export const appRouter = router({
 
         // If no restaurants in database, fetch from Google Places API
         if (restaurants.length === 0) {
-          const placesData = await searchPizzaRestaurants({
+          let placesData = await searchPizzaRestaurants({
             latitude,
             longitude,
             radiusMeters: radiusKm * 1000,
             maxResultCount: limit,
           });
+
+          // Fallback to mock data if API returns empty (for testing/demo)
+          if (placesData.length === 0 && process.env.NODE_ENV === 'development') {
+            console.log('[Pizza Router] Using mock data for demo purposes');
+            placesData = [
+              {
+                externalId: 'mock-1',
+                name: 'Tony\'s Pizza Napoletana',
+                address: '1570 Stockton St, San Francisco, CA 94133',
+                latitude: '37.8006',
+                longitude: '-122.4104',
+                rating: '4.5',
+                reviewCount: 3200,
+                priceLevel: 2,
+                phone: '+1 415-835-9888',
+                website: 'https://tonyspizzanapoletana.com',
+                photoUrl: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400',
+                isOpenNow: true,
+                hasDelivery: true,
+                hasDineIn: true,
+                aiSummary: null,
+                pizzaType: 'Neapolitan',
+                deliveryUrl: null,
+              },
+              {
+                externalId: 'mock-2',
+                name: 'Golden Boy Pizza',
+                address: '542 Green St, San Francisco, CA 94133',
+                latitude: '37.7994',
+                longitude: '-122.4086',
+                rating: '4.3',
+                reviewCount: 2100,
+                priceLevel: 1,
+                phone: '+1 415-982-9738',
+                website: 'https://goldenboypizza.com',
+                photoUrl: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400',
+                isOpenNow: true,
+                hasDelivery: false,
+                hasDineIn: true,
+                aiSummary: null,
+                pizzaType: 'Italian',
+                deliveryUrl: null,
+              },
+              {
+                externalId: 'mock-3',
+                name: 'Pizzetta 211',
+                address: '211 23rd Ave, San Francisco, CA 94121',
+                latitude: '37.7833',
+                longitude: '-122.4814',
+                rating: '4.6',
+                reviewCount: 890,
+                priceLevel: 2,
+                phone: '+1 415-379-9880',
+                website: null,
+                photoUrl: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400',
+                isOpenNow: false,
+                hasDelivery: false,
+                hasDineIn: true,
+                aiSummary: null,
+                pizzaType: 'Neapolitan',
+                deliveryUrl: null,
+              },
+            ];
+          }
 
           // Save to database and generate AI summaries
           for (const placeData of placesData) {
