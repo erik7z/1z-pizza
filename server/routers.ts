@@ -37,25 +37,16 @@ export const appRouter = router({
       .query(async ({ input }) => {
         const { latitude, longitude, radiusKm, limit } = input;
         
-        // First, try to get restaurants from database
-        let restaurants = await db.getRestaurantsNearLocation(
-          latitude,
-          longitude,
-          radiusKm,
-          limit
-        );
-
-        // If no restaurants in database, fetch from Google Places API
-        if (restaurants.length === 0) {
-          let placesData = await searchPizzaRestaurants({
+        // Always fetch fresh data from Google Places API
+        let placesData = await searchPizzaRestaurants({
             latitude,
             longitude,
             radiusMeters: radiusKm * 1000,
             maxResultCount: limit,
-          });
+        });
 
-          // Fallback to mock data if API returns empty (for testing/demo)
-          if (placesData.length === 0 && process.env.NODE_ENV === 'development') {
+        // Fallback to mock data if API returns empty (for testing/demo)
+        if (placesData.length === 0 && process.env.NODE_ENV === 'development') {
             console.log('[Pizza Router] Using mock data for demo purposes');
             placesData = [
               {
@@ -115,11 +106,11 @@ export const appRouter = router({
                 pizzaType: 'Neapolitan',
                 deliveryUrl: null,
               },
-            ];
-          }
+          ];
+        }
 
-          // Save to database and generate AI summaries
-          for (const placeData of placesData) {
+        // Save to database and generate AI summaries
+        for (const placeData of placesData) {
             // Generate AI summary from reviews
             let aiSummary = null;
             try {
@@ -145,20 +136,19 @@ export const appRouter = router({
               console.error("[AI Summary] Failed to generate summary:", error);
             }
 
-            await db.upsertRestaurant({
-              ...placeData,
-              aiSummary,
-            });
-          }
-
-          // Fetch the saved restaurants from database
-          restaurants = await db.getRestaurantsNearLocation(
-            latitude,
-            longitude,
-            radiusKm,
-            limit
-          );
+          await db.upsertRestaurant({
+            ...placeData,
+            aiSummary,
+          });
         }
+
+        // Fetch the saved restaurants from database
+        const restaurants = await db.getRestaurantsNearLocation(
+          latitude,
+          longitude,
+          radiusKm,
+          limit
+        );
 
         return {
           restaurants,

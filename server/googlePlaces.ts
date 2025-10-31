@@ -37,6 +37,9 @@ export async function searchPizzaRestaurants(params: SearchNearbyParams) {
 
   const { latitude, longitude, radiusMeters = 5000, maxResultCount = 10 } = params;
 
+  console.log('[Google Places] Searching with params:', { latitude, longitude, radiusMeters, maxResultCount });
+  console.log('[Google Places] API Key exists:', !!GOOGLE_PLACES_API_KEY, 'Length:', GOOGLE_PLACES_API_KEY?.length);
+  
   try {
     const response = await fetch(PLACES_API_URL, {
       method: "POST",
@@ -69,7 +72,9 @@ export async function searchPizzaRestaurants(params: SearchNearbyParams) {
     }
 
     const data = await response.json();
+    console.log('[Google Places] API Response:', JSON.stringify(data, null, 2));
     const places: PlaceResult[] = data.places || [];
+    console.log('[Google Places] Found', places.length, 'restaurants');
 
     return places.map((place) => ({
       externalId: place.id,

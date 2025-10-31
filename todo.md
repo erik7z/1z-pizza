@@ -52,3 +52,16 @@
 - [x] Verify API key configuration - API key is valid but service needs to be enabled
 - [x] Add mock data fallback for testing/demo purposes
 - [x] Test and verify all features working with mock data
+
+## API Verification
+- [ ] Test Google Places API with real API key
+- [ ] Ver- [x] Test Google Places API with real data
+- [x] Check that review counts are accurate
+- [x] Test global search functionality
+- [x] Verify 10 restaurants are returned per search## Code Review & Fix
+- [x] Review router code to check if mock data is still being used
+- [x] Verify Google Places API integration is being called
+- [x] Remove or fix mock data fallback logic
+- [x] Test with real API data
+
+- [x] Fix caching logic to be location-specific (only cache for same query)

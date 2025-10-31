@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM restaurants WHERE externalId LIKE 'mock-%';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user zskboNSiuNfw7h3.root --database CcTmRiu7jFgwt758P2EhoA --execute DELETE FROM restaurants WHERE externalId LIKE 'mock-%';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 63
+}

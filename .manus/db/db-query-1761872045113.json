@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, name, address, externalId FROM restaurants LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user zskboNSiuNfw7h3.root --database CcTmRiu7jFgwt758P2EhoA --execute SELECT id, name, address, externalId FROM restaurants LIMIT 10;",
+  "rows": [
+    {
+      "id": "1",
+      "name": "Tony's Pizza Napoletana",
+      "address": "1570 Stockton St, San Francisco, CA 94133",
+      "externalId": "mock-1"
+    },
+    {
+      "id": "2",
+      "name": "Golden Boy Pizza",
+      "address": "542 Green St, San Francisco, CA 94133",
+      "externalId": "mock-2"
+    },
+    {
+      "id": "3",
+      "name": "Pizzetta 211",
+      "address": "211 23rd Ave, San Francisco, CA 94121",
+      "externalId": "mock-3"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\taddress\texternalId\n1\tTony's Pizza Napoletana\t1570 Stockton St, San Francisco, CA 94133\tmock-1\n2\tGolden Boy Pizza\t542 Green St, San Francisco, CA 94133\tmock-2\n3\tPizzetta 211\t211 23rd Ave, San Francisco, CA 94121\tmock-3\n",
+  "stderr": "",
+  "execution_time_ms": 179
+}
