@@ -86,3 +86,10 @@
 - [x] Add link to sevenz.io website
 - [x] Add route for About page
 - [x] Remove all "Built with Manus" references from the site
+
+## Cities Page Bug Fixes
+- [x] Fix city parsing logic - Kazakhstan showing addresses instead of city names
+- [x] Improve address parsing to extract actual city names
+- [x] Fix city link navigation - clicking city should load restaurants
+- [x] Update Home page to handle search parameter from city links
+- [x] Test city navigation flow end-to-end

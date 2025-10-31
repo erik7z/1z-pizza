@@ -280,20 +280,55 @@ export async function getUniqueCities(): Promise<Array<{ city: string; country: 
     for (const restaurant of allRestaurants) {
       if (!restaurant.address) continue;
 
-      // Parse address format: "Street, City, State ZIP, Country"
+      // Parse address format: "Street, City ZIP, Country" or "Street, City, State ZIP, Country"
       const parts = restaurant.address.split(',').map(p => p.trim());
       
-      if (parts.length >= 3) {
-        const city = parts[1]; // Second part is usually the city
-        const lastPart = parts[parts.length - 1]; // Last part is country
-        const country = lastPart.includes('USA') ? 'United States' : lastPart;
-
-        const key = `${city}|${country}`;
-        if (cityMap.has(key)) {
-          const existing = cityMap.get(key)!;
-          cityMap.set(key, { country, count: existing.count + 1 });
-        } else {
-          cityMap.set(key, { country, count: 1 });
+      if (parts.length >= 2) {
+        let city = '';
+        let country = '';
+        
+        // Last part is always the country
+        const lastPart = parts[parts.length - 1];
+        country = lastPart.includes('USA') ? 'United States' : lastPart;
+        
+        // Extract city name - it's usually in the part that contains a ZIP code
+        // Format: "Almaty 050000" or "New York" or "Los Angeles, CA 90001"
+        // Skip street indicators like "Avenue", "Street", "Blvd", etc.
+        const streetIndicators = /\b(Avenue|Ave|Street|St|Boulevard|Blvd|Road|Rd|Lane|Ln|Drive|Dr|Way|crossed by)\b/i;
+        
+        for (let i = 1; i < parts.length - 1; i++) {
+          const part = parts[i];
+          
+          // Skip if it looks like a street name
+          if (streetIndicators.test(part)) {
+            continue;
+          }
+          
+          // Check if this part contains a city name (before any numbers/ZIP)
+          const cityMatch = part.match(/^([A-Za-zА-Яа-яЁё\s-]+?)(?:\s+\d|$)/);
+          if (cityMatch) {
+            city = cityMatch[1].trim();
+            break;
+          }
+        }
+        
+        // If no match found, use the second-to-last part (but skip if it's a street)
+        if (!city && parts.length >= 2) {
+          const secondToLast = parts[parts.length - 2];
+          if (!streetIndicators.test(secondToLast)) {
+            const cityMatch = secondToLast.match(/^([A-Za-zА-Яа-яЁё\s-]+?)(?:\s+\d|$)/);
+            city = cityMatch ? cityMatch[1].trim() : secondToLast;
+          }
+        }
+        
+        if (city && country) {
+          const key = `${city}|${country}`;
+          if (cityMap.has(key)) {
+            const existing = cityMap.get(key)!;
+            cityMap.set(key, { country, count: existing.count + 1 });
+          } else {
+            cityMap.set(key, { country, count: 1 });
+          }
         }
       }
     }

@@ -14,6 +14,17 @@ export default function Home() {
   const [isLocating, setIsLocating] = useState(false);
   const [filters, setFilters] = useState<Filters>({});
 
+  // Handle search parameter from URL (e.g., from Cities page)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const searchParam = params.get('search');
+    if (searchParam) {
+      setLocation(searchParam);
+      // Trigger search automatically
+      handleSearch(searchParam);
+    }
+  }, []);
+
   // Query for nearby restaurants
   const { data, isLoading } = trpc.pizza.searchNearby.useQuery(
     {
@@ -80,13 +91,14 @@ export default function Home() {
     }
   }, [geocodeQuery.data, geocodeQuery.error]);
 
-  const handleSearch = () => {
-    if (!location.trim()) {
+  const handleSearch = (searchTerm?: string) => {
+    const searchValue = searchTerm || location;
+    if (!searchValue.trim()) {
       toast.error("Please enter a city or ZIP code");
       return;
     }
     setIsLocating(true);
-    setSearchLocation(location.trim());
+    setSearchLocation(searchValue.trim());
   };
 
   // Apply filters to restaurants
@@ -163,7 +175,7 @@ export default function Home() {
                   }}
                 />
               </div>
-              <Button size="lg" className="h-12 px-8" onClick={handleSearch}>
+              <Button size="lg" className="h-12 px-8" onClick={() => handleSearch()}>
                 <Search className="mr-2 h-5 w-5" />
                 Find Pizza
               </Button>

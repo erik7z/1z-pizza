@@ -1,0 +1,25 @@
+{
+  "query": "SELECT address FROM restaurants WHERE address LIKE '%Kazakhstan%' LIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user zskboNSiuNfw7h3.root --database CcTmRiu7jFgwt758P2EhoA --execute SELECT address FROM restaurants WHERE address LIKE '%Kazakhstan%' LIMIT 5;",
+  "rows": [
+    {
+      "address": "пр. Аль-Фараби 140А, Al-Farabi Avenue 140a, Almaty 050044, Kazakhstan"
+    },
+    {
+      "address": "Gagarin ave., 208a crossed by, Утепов көшесі, Алматы 050060, Kazakhstan"
+    },
+    {
+      "address": "1 Etazh, Bukhar-Zhyrau Blvd 66, Almaty 050057, Kazakhstan"
+    },
+    {
+      "address": "Seyfullin Avenue 416к2, Almaty 050000, Kazakhstan"
+    },
+    {
+      "address": "Aiteke Bi St 83, Almaty 050000, Kazakhstan"
+    }
+  ],
+  "messages": [],
+  "stdout": "address\nпр. Аль-Фараби 140А, Al-Farabi Avenue 140a, Almaty 050044, Kazakhstan\nGagarin ave., 208a crossed by, Утепов көшесі, Алматы 050060, Kazakhstan\n1 Etazh, Bukhar-Zhyrau Blvd 66, Almaty 050057, Kazakhstan\nSeyfullin Avenue 416к2, Almaty 050000, Kazakhstan\nAiteke Bi St 83, Almaty 050000, Kazakhstan\n",
+  "stderr": "",
+  "execution_time_ms": 48
+}
