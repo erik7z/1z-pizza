@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Pizza, Search, Loader2 } from "lucide-react";
@@ -6,6 +6,7 @@ import { trpc } from "@/lib/trpc";
 import { RestaurantCard } from "@/components/RestaurantCard";
 import { FilterBar, type Filters } from "@/components/FilterBar";
 import { toast } from "sonner";
+import { Link } from "wouter";
 
 export default function Home() {
   const [location, setLocation] = useState("");
@@ -122,12 +123,12 @@ export default function Home() {
             <span className="text-xl font-semibold tracking-tight">1z.pizza</span>
           </div>
           <nav className="flex items-center gap-6">
-            <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               About
-            </a>
-            <a href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            </Link>
+            <Link href="/cities" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Cities
-            </a>
+            </Link>
           </nav>
         </div>
       </header>
@@ -253,9 +254,9 @@ export default function Home() {
               <span>Part of the 1z ecosystem</span>
             </div>
             <div className="flex gap-6 text-sm text-muted-foreground">
-              <a href="#" className="hover:text-foreground transition-colors">Privacy</a>
-              <a href="#" className="hover:text-foreground transition-colors">Terms</a>
-              <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+              <a href="https://sevenz.io" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">sevenz.io</a>
+              <Link href="/about" className="hover:text-foreground transition-colors">About</Link>
+              <Link href="/cities" className="hover:text-foreground transition-colors">Cities</Link>
             </div>
           </div>
         </div>

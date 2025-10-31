@@ -209,6 +209,14 @@ export const appRouter = router({
       const restaurants = await db.getSavedRestaurantsForUser(ctx.user.id);
       return { restaurants };
     }),
+
+    /**
+     * Get all unique cities from cached restaurants
+     */
+    getCities: publicProcedure.query(async () => {
+      const cities = await db.getUniqueCities();
+      return { cities };
+    }),
   }),
 });
 

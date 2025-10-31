@@ -255,3 +255,66 @@ export async function getSavedRestaurantsForUser(userId: number): Promise<Restau
     return [];
   }
 }
+
+/**
+ * Get all unique cities from cached restaurants
+ */
+export async function getUniqueCities(): Promise<Array<{ city: string; country: string; count: number }>> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get unique cities: database not available");
+    return [];
+  }
+
+  try {
+    // Get all restaurants with their addresses
+    const allRestaurants = await db
+      .select({
+        address: restaurants.address,
+      })
+      .from(restaurants);
+
+    // Parse addresses to extract city and country
+    const cityMap = new Map<string, { country: string; count: number }>();
+
+    for (const restaurant of allRestaurants) {
+      if (!restaurant.address) continue;
+
+      // Parse address format: "Street, City, State ZIP, Country"
+      const parts = restaurant.address.split(',').map(p => p.trim());
+      
+      if (parts.length >= 3) {
+        const city = parts[1]; // Second part is usually the city
+        const lastPart = parts[parts.length - 1]; // Last part is country
+        const country = lastPart.includes('USA') ? 'United States' : lastPart;
+
+        const key = `${city}|${country}`;
+        if (cityMap.has(key)) {
+          const existing = cityMap.get(key)!;
+          cityMap.set(key, { country, count: existing.count + 1 });
+        } else {
+          cityMap.set(key, { country, count: 1 });
+        }
+      }
+    }
+
+    // Convert map to array and sort by country then city
+    const cities = Array.from(cityMap.entries())
+      .map(([key, value]) => {
+        const [city] = key.split('|');
+        return { city, country: value.country, count: value.count };
+      })
+      .sort((a, b) => {
+        // Sort by country first, then by city
+        if (a.country !== b.country) {
+          return a.country.localeCompare(b.country);
+        }
+        return a.city.localeCompare(b.city);
+      });
+
+    return cities;
+  } catch (error) {
+    console.error("[Database] Failed to get unique cities:", error);
+    return [];
+  }
+}

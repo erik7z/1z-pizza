@@ -70,3 +70,19 @@
 - [x] Implement geocoding service to convert city names to coordinates
 - [x] Update handleSearch to use geocoding instead of hardcoded SF coordinates
 - [x] Test with multiple cities (New York, Los Angeles, Chicago, etc.)
+
+## Cities Page
+- [x] Create Cities page component
+- [x] Add tRPC endpoint to fetch unique cities from database
+- [x] Group cities by country alphabetically
+- [x] Implement search functionality to filter cities
+- [x] Display city cards with links to search results
+- [x] Add route for Cities page
+
+## About Page
+- [x] Create About page component
+- [x] Add 1z ecosystem information and branding
+- [x] Explain the concept and mission
+- [x] Add link to sevenz.io website
+- [x] Add route for About page
+- [x] Remove all "Built with Manus" references from the site
