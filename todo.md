@@ -93,3 +93,17 @@
 - [x] Fix city link navigation - clicking city should load restaurants
 - [x] Update Home page to handle search parameter from city links
 - [x] Test city navigation flow end-to-end
+
+
+## GitHub Deployment & Portability
+- [ ] Refactor code to use environment variables properly
+- [ ] Create .env.example file with all required variables
+- [ ] Create comprehensive README.md with setup instructions
+- [ ] Create CONTRIBUTING.md and LICENSE files
+- [ ] Add .gitignore for sensitive files
+- [ ] Create GitHub repository
+- [ ] Push code to GitHub
+- [ ] Set up GitHub Actions for CI/CD
+- [ ] Add basic tests (unit and integration)
+- [ ] Configure deployment workflow
+- [ ] Document deployment process
