@@ -67,5 +67,6 @@ jobs:
             -f metadata/helm/1z/values.yaml \
             -f metadata/helm/1z/values-prod.yaml \
             --set "spas.${SPA_KEY}.imageTag=${{ inputs.sha }}" \
+            --set "spas.${SPA_KEY}.replicas=1" \
             --timeout 300s
           echo "Deployed ${REPO_NAME}:${{ inputs.sha }} → prod-1z"

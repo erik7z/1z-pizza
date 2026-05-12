@@ -44,5 +44,6 @@ jobs:
             -f metadata/helm/1z/values.yaml \
             -f metadata/helm/1z/values-gke-dev.yaml \
             --set "spas.${SPA_KEY}.imageTag=${{ inputs.sha }}" \
+            --set "spas.${SPA_KEY}.replicas=1" \
             --timeout 300s
           echo "Deployed ${REPO_NAME}:${{ inputs.sha }} → dev-1z (dev.$(echo ${REPO_NAME#1z-}).1z.rocks becomes active once DNS+cert are ready)"
