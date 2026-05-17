@@ -2,6 +2,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
+import { ApolloProvider } from "@apollo/client/react";
+import { AuthProvider } from "./contexts/AuthContext";
+import { apolloClient } from "./lib/apollo";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -29,7 +32,9 @@ function Router() {
 
 function App() {
   return (
-    <ErrorBoundary>
+    <ApolloProvider client={apolloClient}>
+      <AuthProvider>
+        <ErrorBoundary>
       <ThemeProvider
         defaultTheme="light"
         // switchable
@@ -39,7 +44,9 @@ function App() {
           <Router />
         </TooltipProvider>
       </ThemeProvider>
-    </ErrorBoundary>
+        </ErrorBoundary>
+      </AuthProvider>
+    </ApolloProvider>
   );
 }
 

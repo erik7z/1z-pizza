@@ -105,3 +105,11 @@ temp/
 *.db
 *.sqlite
 *.sqlite3
+
+*.iml
+.claude/
+codeStyles/
+modules.xml
+workspace.xml
+vcs.xml
+prettier.xml
