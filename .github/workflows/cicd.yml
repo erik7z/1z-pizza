@@ -1,0 +1,36 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Target environment (dev or prod)"
+        required: true
+        default: dev
+        type: choice
+        options: [dev, prod]
+
+concurrency:
+  group: cicd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cicd:
+    name: Build + deploy (${{ github.ref_name == 'main' && 'prod' || 'dev' }})
+    uses: erik7z/deployments/.github/workflows/reusable-app-cicd.yml@feat/ghcr-k3s-cicd
+    with:
+      image_name: 1z-pizza
+      namespace: 1z
+      deployments: onez-pizza
+      container: web
+      env: ${{ github.event_name == 'workflow_dispatch' && inputs.env || (github.ref_name == 'main' && 'prod' || 'dev') }}
+      runs_on: arc-1z-pizza
+    secrets:
+      GHCR_PAT: ${{ secrets.GHCR_PAT }}
+      DEV_KUBECONFIG: ${{ secrets.DEV_KUBECONFIG }}
+      PROD_KUBECONFIG: ${{ secrets.PROD_KUBECONFIG }}
+    permissions:
+      contents: read
+      packages: write
